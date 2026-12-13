@@ -48,6 +48,10 @@ The GPS speed filter lives in `js/gps-filter.js` so it can be tested without a b
 `tests/drive-sim.js` "drives" it with simulated once-a-second GPS fixes, and `tests/gps-filter.test.js`
 checks cruising, parked jitter, signal loss and the overshoot results above.
 
+The virtual gearbox lives in `js/drivetrain.js`. `tests/drivetrain.test.js` drives every car in the garage
+and checks that full throttle only upshifts, cruising never hunts between gears, lifting off holds the
+gear, the rev limiter holds the redline, and EVs show P/D and never pop.
+
 ```sh
 npm test         # needs Node 18+, nothing to install
 ```
