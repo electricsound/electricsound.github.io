@@ -57,6 +57,10 @@ measures the result: every sample is a real number within ±1, engines play at t
 (rpm ÷ 120 × cylinders) and EVs at their whine formula, no car is much louder than another, Stop engine
 fades out instead of clicking, and gearshift pops can be heard.
 
+If a phone call or another app pauses the sound mid-drive, `js/audio-keeper.js` brings it back.
+`tests/audio-keeper.test.js` checks that it retries when you return to the page or tap, and never wakes a
+stopped engine.
+
 ```sh
 npm test         # needs Node 18+, nothing to install
 ```
