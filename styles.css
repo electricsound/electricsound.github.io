@@ -107,6 +107,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   padding: clamp(8px, 2vw, 24px) var(--pad) clamp(28px, 5vw, 64px);
   min-height: calc(100vh - 82px);
 }
+.welcome {
+  display: inline-block; margin-bottom: 18px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--muted); font-size: 14px; font-weight: 500;
+}
 .eyebrow { color: var(--accent); font-weight: 600; font-stretch: 88%; letter-spacing: 0.14em; text-transform: uppercase; font-size: 15px; }
 h1 {
   font-size: clamp(40px, 6.2vw, 88px); line-height: 0.95; font-weight: 800; font-style: italic; font-stretch: 78%;
