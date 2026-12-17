@@ -29,13 +29,16 @@
   };
 
   // ------------------------------------------------------------------ audio
-  var audio = { ctx: null, node: null, dsp: null, analyser: null, kind: '', ready: null, post: function () {} };
+  var audio = { ctx: null, node: null, dsp: null, analyser: null, kind: '', ready: null, keeper: null, post: function () {} };
 
   function initAudio() {
     if (audio.ready) return audio.ready;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return Promise.reject(new Error('This browser has no Web Audio support.'));
     var ctx = audio.ctx = new AC({ latencyHint: 'interactive' });
+    // a phone call can pause the audio mid-drive: js/audio-keeper.js brings it back
+    audio.keeper = window.ElectricSoundAudioKeeper.create(ctx, function () { return state.running; });
+    audio.keeper.listen(window);
     var out = ctx.createGain();
     audio.analyser = ctx.createAnalyser();
     audio.analyser.fftSize = 2048;
@@ -250,6 +253,11 @@
   }
 
   function updateStatus() {
+    // the first second is the normal start-up of the audio, not an interruption
+    if (state.running && now() - state.startT > 1 && audio.keeper.isSilent()) {
+      setStatus('The sound was interrupted, maybe by a call or another app. Tap anywhere to bring it back.', true);
+      return;
+    }
     if (state.mode === 'test') {
       setStatus(state.running ? 'Hold <b>Gas</b> and <b>Brake</b>. On a keyboard use the up and down arrows, and R to rev.' : 'Test drive needs no GPS. Start the engine, then use the pedals.');
       return;
