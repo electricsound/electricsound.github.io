@@ -9,6 +9,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   var now = function () { return performance.now() / 1000; };
+  // Smooth scrolling unless the visitor asked their device for reduced motion.
+  var scrollMode = function () {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  };
 
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem('electricsound.' + k); return v === null ? d : v; } catch (e) { return d; } },
@@ -242,7 +246,7 @@
       state.startT = now() - 2; // no starter crank on a hot swap
       audio.post({ car: car.sound });
     }
-    if (fromGarage) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (fromGarage) window.scrollTo({ top: 0, behavior: scrollMode() });
   }
 
   function setStatus(html, warn) {
@@ -325,7 +329,7 @@
       el.volumeOut.textContent = state.volume + '%';
       audio.post({ volume: state.volume / 100 });
     });
-    $('changeCar').addEventListener('click', function () { $('garage').scrollIntoView({ behavior: 'smooth' }); });
+    $('changeCar').addEventListener('click', function () { $('garage').scrollIntoView({ behavior: scrollMode() }); });
 
     var fs = $('fsBtn'), root = document.documentElement;
     var reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
