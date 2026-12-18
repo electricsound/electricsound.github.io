@@ -52,6 +52,9 @@ The virtual gearbox lives in `js/drivetrain.js`. `tests/drivetrain.test.js` driv
 and checks that full throttle only upshifts, cruising never hunts between gears, lifting off holds the
 gear, the rev limiter holds the redline, and EVs show P/D and never pop.
 
+The garage itself lives in `js/cars.js`. `tests/cars.test.js` checks that every car has a unique id, a
+colour, specs for the car panel, and a gearbox and sound model that agree on the engine type and redline.
+
 The engine sound itself comes from `js/engine-dsp.js`. `tests/engine-dsp.test.js` renders every car and
 measures the result: every sample is a real number within ±1, engines play at their firing frequency
 (rpm ÷ 120 × cylinders) and EVs at their whine formula, no car is much louder than another, Stop engine
