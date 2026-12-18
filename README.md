@@ -7,7 +7,7 @@ Prototyping synthetic engine sound for electric vehicles, from motor whine to ac
 ElectricSound uses GPS tracking to measure how fast you're going and how hard you're accelerating, calculates the throttle you'd be giving a real engine, and pairs it with a live engine sound that revs, shifts and crackles as you drive.
 
 - **Accurate speed tracking**: reads your speed straight from GPS and smooths it between updates, so the engine stays in step with your speedometer.
-- **17+ cars to pick from**, including the Porsche 911 GT3, Lamborghini Huracán, Ferrari 812 Superfast and Bugatti Chiron, each with its engine and exhaust specs.
+- **18 cars to pick from**, including the Porsche 911 GT3, Lamborghini Huracán, Ferrari 812 Superfast and Bugatti Chiron, each with its engine and exhaust specs.
 - **Test drive mode**: try any car with on-screen gas and brake pedals, no GPS needed.
 
 ## Purpose
