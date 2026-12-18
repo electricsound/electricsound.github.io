@@ -15,7 +15,7 @@ ElectricSound uses GPS tracking to measure how fast you're going and how hard yo
 ElectricSound is meant as a fun way to enjoy EVs. Electric cars are quick, smooth and quiet; this adds the soundtrack. Pick a flat-six, a V10 or a V12 and hear it sing every time you pull away from a light.
 
 ## First Issue
-1. GPS updates once a second, therefore the site predicts speed in between. When acceleration stops, the predicition keeps climbing. Known as the Overshoot.
+1. GPS updates once a second, therefore the site predicts speed in between. When acceleration stops, the prediction keeps climbing. Known as the Overshoot.
 2. **Tested** on 60 drives (30 real + 30 simulated)
   - hard 4.5s
   - brisk 9s
@@ -25,10 +25,10 @@ ElectricSound is meant as a fun way to enjoy EVs. Electric cars are quick, smoot
     | 0.8 | 0.10s | 7.3mph | 4.3mph | 2.1 mph | none (±0.5mph) |
     | 0.6 | 0.16s | 5.3 | 2.9 mph | 1.4 mph | yes (±1mph) |
 4. **Legend**
-  - Lag: How far behind your real speed the sounds run wile accelerating
-  - Overshoot: Speed at which the sounds goes to a second after acceleration stops. GPS predicts its increasing
+  - Lag: How far behind your real speed the sound runs while accelerating
+  - Overshoot: Speed the sound goes up to a second after acceleration stops, because the prediction thinks the car is still speeding up
   - Wobble: Amount at which the speed jitters during hard acceleration. ±0.4 mph is normal GPS and can't be heard. ±1mph means the speed pauses and jumps every second, which is why the driver would hear revs pulsing.
-  - Value: Amount of seconds the browsers guesses location in between GPS updates
+  - Value: Amount of seconds the browser predicts speed in between GPS updates
 ## Results
 The 3 values were tested 1.2, 0.8, 0.6 to see how far the overshoot would cut.
 
