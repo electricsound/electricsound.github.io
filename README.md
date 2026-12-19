@@ -10,6 +10,16 @@ ElectricSound uses GPS tracking to measure how fast you're going and how hard yo
 - **18 cars to pick from**, including the Porsche 911 GT3, Lamborghini Huracán, Ferrari 812 Superfast and Bugatti Chiron, each with its engine and exhaust specs.
 - **Test drive mode**: try any car with on-screen gas and brake pedals, no GPS needed.
 
+## Keyboard shortcuts
+
+On a computer, once the engine is running:
+
+| Key | What it does |
+| --- | --- |
+| ↑ or W | Gas (Test drive) |
+| ↓ or S | Brake (Test drive) |
+| R | Hold to rev |
+
 ## Purpose
 
 ElectricSound is meant as a fun way to enjoy EVs. Electric cars are quick, smooth and quiet; this adds the soundtrack. Pick a flat-six, a V10 or a V12 and hear it sing every time you pull away from a light.
@@ -51,6 +61,9 @@ checks cruising, parked jitter, signal loss and the overshoot results above.
 The virtual gearbox lives in `js/drivetrain.js`. `tests/drivetrain.test.js` drives every car in the garage
 and checks that full throttle only upshifts, cruising never hunts between gears, lifting off holds the
 gear, the rev limiter holds the redline, and EVs show P/D and never pop.
+
+The garage itself lives in `js/cars.js`. `tests/cars.test.js` checks that every car has a unique id, a
+colour, specs for the car panel, and a gearbox and sound model that agree on the engine type and redline.
 
 The engine sound itself comes from `js/engine-dsp.js`. `tests/engine-dsp.test.js` renders every car and
 measures the result: every sample is a real number within ±1, engines play at their firing frequency
