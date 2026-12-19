@@ -343,14 +343,23 @@
     });
 
     var keys = { ArrowUp: 'gasHeld', w: 'gasHeld', W: 'gasHeld', ArrowDown: 'brakeHeld', s: 'brakeHeld', S: 'brakeHeld', r: 'revHeld', R: 'revHeld' };
+    var carKeys = { '[': -1, ']': 1 };
     window.addEventListener('keydown', function (e) {
-      var k = keys[e.key];
-      if (!k || !state.running || e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = keys[e.key], dir = carKeys[e.key];
+      if ((!k && !dir) || e.metaKey || e.ctrlKey || e.altKey) return;
       // A focused form control keeps the keys it uses itself: every key in a text box, but
       // only the arrows on the volume slider, so W, S and R still work after touching it.
       var tg = e.target;
       if (tg && /^(TEXTAREA|SELECT)$/.test(tg.tagName)) return;
       if (tg && tg.tagName === 'INPUT' && (tg.type !== 'range' || e.key.indexOf('Arrow') === 0)) return;
+      if (dir) {
+        // [ and ] step through the garage, engine running or not. Holding the key
+        // down loads one car, instead of spinning through all of them.
+        e.preventDefault();
+        if (!e.repeat) selectCar(CARS[(CARS.indexOf(state.car) + dir + CARS.length) % CARS.length], false);
+        return;
+      }
+      if (!state.running) return;
       if (k !== 'revHeld' && state.mode !== 'test') return;
       e.preventDefault();
       state[k] = true;

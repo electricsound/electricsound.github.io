@@ -19,6 +19,7 @@ On a computer, once the engine is running:
 | ↑ or W | Gas (Test drive) |
 | ↓ or S | Brake (Test drive) |
 | R | Hold to rev |
+| [ or ] | Previous or next car (works with the engine off too) |
 
 ## Purpose
 
