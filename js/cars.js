@@ -212,8 +212,8 @@
       shape: { yb: 46, wheels: [195, 785], r: 72,
         top: [[12, 46], [6, 105], [36, 150], [190, 184], [320, 198], [420, 280], [510, 300], [740, 296], [838, 290, 1], [895, 220], [975, 196], [992, 150], [984, 46]],
         win: [[336, 203, 1], [426, 270], [512, 287], [735, 283], [812, 214, 1], [600, 204]] }
-      },
-      {
+    },
+    {
       id: 'muscle', name: 'Classic V8 Muscle', tag: 'Crossplane V8 · big cam', color: '#22b8f0',
       line: '6,000 rpm · 6-speed manual',
       specs: { Engine: '6.2 L crossplane V8', Exhaust: 'True dual 2.5-inch pipes with H-pipe and chambered mufflers', Power: '455 hp', Redline: '6,500 rpm', Gearbox: '6-speed manual' },
