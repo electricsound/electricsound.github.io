@@ -277,9 +277,14 @@
     setStatus('<b>GPS locked</b>' + acc + ' · ' + (gps.source === 'doppler' ? 'satellite Doppler speed' : 'speed from position fixes'));
   }
 
+  // Mark the button whose `attr` equals `value` as pressed, and its siblings as not.
+  function markPressed(attr, value) {
+    [].forEach.call(document.querySelectorAll('[' + attr + ']'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)); });
+  }
+
   function syncUI() {
-    [].forEach.call(document.querySelectorAll('[data-unit]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-unit') === state.units ? 'true' : 'false'); });
-    [].forEach.call(document.querySelectorAll('[data-mode]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); });
+    markPressed('data-unit', state.units);
+    markPressed('data-mode', state.mode);
     el.unit.textContent = state.units === 'mph' ? 'mph' : 'km/h';
     el.start.classList.toggle('running', state.running);
     el.startLabel.textContent = state.running ? 'Stop engine' : 'Start engine';
