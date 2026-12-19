@@ -377,7 +377,7 @@
 
   // ------------------------------------------------------------------ gauge
   var gctx = el.canvas.getContext('2d');
-  var gaugeSize = null, gaugeScale = null;
+  var gaugeSize = null, gaugeScale = null, gaugeDrawn = null;
   var A0 = 140 * Math.PI / 180, SWEEP = 260 * Math.PI / 180;
 
   function scaleFor(car) {
@@ -397,9 +397,15 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       c.width = Math.round(rect.width * dpr); c.height = Math.round(rect.height * dpr);
       gaugeSize = { w: rect.width, h: rect.height, dpr: dpr };
+      gaugeDrawn = null; // setting the canvas size wiped it
     }
     if (!gaugeScale) gaugeScale = scaleFor(state.car);
     var g = gctx, w = gaugeSize.w, h = gaugeSize.h, sc = gaugeScale;
+    // From frame to frame only the number of lit segments changes. If the count, the scale
+    // and the colour all match what is already on the canvas, skip the redraw.
+    var litCount = Math.max(0, Math.ceil(clamp(state.rpm / sc.max, 0, 1) * sc.n - 0.5));
+    if (gaugeDrawn && gaugeDrawn.sc === sc && gaugeDrawn.lit === litCount && gaugeDrawn.color === state.car.color) return;
+    gaugeDrawn = { sc: sc, lit: litCount, color: state.car.color };
     g.setTransform(gaugeSize.dpr, 0, 0, gaugeSize.dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     var pad = 8;
