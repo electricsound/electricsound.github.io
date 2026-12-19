@@ -346,7 +346,11 @@
     window.addEventListener('keydown', function (e) {
       var k = keys[e.key];
       if (!k || !state.running || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      // A focused form control keeps the keys it uses itself: every key in a text box, but
+      // only the arrows on the volume slider, so W, S and R still work after touching it.
+      var tg = e.target;
+      if (tg && /^(TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+      if (tg && tg.tagName === 'INPUT' && (tg.type !== 'range' || e.key.indexOf('Arrow') === 0)) return;
       if (k !== 'revHeld' && state.mode !== 'test') return;
       e.preventDefault();
       state[k] = true;
