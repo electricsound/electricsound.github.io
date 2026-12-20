@@ -277,9 +277,14 @@
     setStatus('<b>GPS locked</b>' + acc + ' · ' + (gps.source === 'doppler' ? 'satellite Doppler speed' : 'speed from position fixes'));
   }
 
+  // Mark the button whose `attr` equals `value` as pressed, and its siblings as not.
+  function markPressed(attr, value) {
+    [].forEach.call(document.querySelectorAll('[' + attr + ']'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)); });
+  }
+
   function syncUI() {
-    [].forEach.call(document.querySelectorAll('[data-unit]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-unit') === state.units ? 'true' : 'false'); });
-    [].forEach.call(document.querySelectorAll('[data-mode]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); });
+    markPressed('data-unit', state.units);
+    markPressed('data-mode', state.mode);
     el.unit.textContent = state.units === 'mph' ? 'mph' : 'km/h';
     el.start.classList.toggle('running', state.running);
     el.startLabel.textContent = state.running ? 'Stop engine' : 'Start engine';
@@ -343,10 +348,23 @@
     });
 
     var keys = { ArrowUp: 'gasHeld', w: 'gasHeld', W: 'gasHeld', ArrowDown: 'brakeHeld', s: 'brakeHeld', S: 'brakeHeld', r: 'revHeld', R: 'revHeld' };
+    var carKeys = { '[': -1, ']': 1 };
     window.addEventListener('keydown', function (e) {
-      var k = keys[e.key];
-      if (!k || !state.running || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      var k = keys[e.key], dir = carKeys[e.key];
+      if ((!k && !dir) || e.metaKey || e.ctrlKey || e.altKey) return;
+      // A focused form control keeps the keys it uses itself: every key in a text box, but
+      // only the arrows on the volume slider, so W, S and R still work after touching it.
+      var tg = e.target;
+      if (tg && /^(TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+      if (tg && tg.tagName === 'INPUT' && (tg.type !== 'range' || e.key.indexOf('Arrow') === 0)) return;
+      if (dir) {
+        // [ and ] step through the garage, engine running or not. Holding the key
+        // down loads one car, instead of spinning through all of them.
+        e.preventDefault();
+        if (!e.repeat) selectCar(CARS[(CARS.indexOf(state.car) + dir + CARS.length) % CARS.length], false);
+        return;
+      }
+      if (!state.running) return;
       if (k !== 'revHeld' && state.mode !== 'test') return;
       e.preventDefault();
       state[k] = true;
@@ -359,7 +377,7 @@
 
   // ------------------------------------------------------------------ gauge
   var gctx = el.canvas.getContext('2d');
-  var gaugeSize = null, gaugeScale = null;
+  var gaugeSize = null, gaugeScale = null, gaugeDrawn = null;
   var A0 = 140 * Math.PI / 180, SWEEP = 260 * Math.PI / 180;
 
   function scaleFor(car) {
@@ -379,9 +397,15 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       c.width = Math.round(rect.width * dpr); c.height = Math.round(rect.height * dpr);
       gaugeSize = { w: rect.width, h: rect.height, dpr: dpr };
+      gaugeDrawn = null; // setting the canvas size wiped it
     }
     if (!gaugeScale) gaugeScale = scaleFor(state.car);
     var g = gctx, w = gaugeSize.w, h = gaugeSize.h, sc = gaugeScale;
+    // From frame to frame only the number of lit segments changes. If the count, the scale
+    // and the colour all match what is already on the canvas, skip the redraw.
+    var litCount = Math.max(0, Math.ceil(clamp(state.rpm / sc.max, 0, 1) * sc.n - 0.5));
+    if (gaugeDrawn && gaugeDrawn.sc === sc && gaugeDrawn.lit === litCount && gaugeDrawn.color === state.car.color) return;
+    gaugeDrawn = { sc: sc, lit: litCount, color: state.car.color };
     g.setTransform(gaugeSize.dpr, 0, 0, gaugeSize.dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     var pad = 8;

@@ -4,7 +4,8 @@
   "description": "Synthetic engine sound for electric vehicles",
   "scripts": {
     "start": "python3 -m http.server 4173",
-    "test": "node --test"
+    "check": "node -e \"for (const d of ['js', 'tests']) for (const f of require('fs').readdirSync(d)) if (f.endsWith('.js')) require('child_process').execFileSync(process.execPath, ['--check', d + '/' + f], { stdio: 'inherit' })\"",
+    "test": "npm run check && node --test"
   },
   "engines": {
     "node": ">=18"

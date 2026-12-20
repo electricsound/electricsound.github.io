@@ -19,30 +19,37 @@ On a computer, once the engine is running:
 | ↑ or W | Gas (Test drive) |
 | ↓ or S | Brake (Test drive) |
 | R | Hold to rev |
+| [ or ] | Previous or next car (works with the engine off too) |
 
 ## Purpose
 
 ElectricSound is meant as a fun way to enjoy EVs. Electric cars are quick, smooth and quiet; this adds the soundtrack. Pick a flat-six, a V10 or a V12 and hear it sing every time you pull away from a light.
 
 ## First Issue
+
 1. GPS updates once a second, therefore the site predicts speed in between. When acceleration stops, the prediction keeps climbing. Known as the Overshoot.
 2. **Tested** on 60 drives (30 real + 30 simulated)
-  - hard 4.5s
-  - brisk 9s
-3.  | Value | Lag while accelerating | Overshoot hard+quick lift | Overshoot hard + normal lift | Overshoot brisk + normal lift | Wobble |
-    | --- | --- | --- | --- | --- | --- |
-    | 1.2 | 0.08s | 8.3mph | 5.1 mph | 2.5 mph | none (±0.4mph) |
-    | 0.8 | 0.10s | 7.3mph | 4.3mph | 2.1 mph | none (±0.5mph) |
-    | 0.6 | 0.16s | 5.3 | 2.9 mph | 1.4 mph | yes (±1mph) |
+   - hard 4.5 s
+   - brisk 9 s
+3. Results for each prediction value:
+
+   | Value | Lag while accelerating | Overshoot hard + quick lift | Overshoot hard + normal lift | Overshoot brisk + normal lift | Wobble |
+   | --- | --- | --- | --- | --- | --- |
+   | 1.2 s | 0.08 s | 8.3 mph | 5.1 mph | 2.5 mph | none (±0.4 mph) |
+   | 0.8 s | 0.10 s | 7.3 mph | 4.3 mph | 2.1 mph | none (±0.5 mph) |
+   | 0.6 s | 0.16 s | 5.3 mph | 2.9 mph | 1.4 mph | yes (±1 mph) |
+
 4. **Legend**
-  - Lag: How far behind your real speed the sound runs while accelerating
-  - Overshoot: Speed the sound goes up to a second after acceleration stops, because the prediction thinks the car is still speeding up
-  - Wobble: Amount at which the speed jitters during hard acceleration. ±0.4 mph is normal GPS and can't be heard. ±1mph means the speed pauses and jumps every second, which is why the driver would hear revs pulsing.
-  - Value: Amount of seconds the browser predicts speed in between GPS updates
+   - Value: Amount of seconds the browser predicts speed in between GPS updates (`MAX_LEAD` in `js/gps-filter.js`)
+   - Lag: How far behind your real speed the sound runs while accelerating
+   - Overshoot: Speed the sound goes up to a second after acceleration stops, because the prediction thinks the car is still speeding up
+   - Wobble: Amount at which the speed jitters during hard acceleration. ±0.4 mph is normal GPS and can't be heard. ±1 mph means the speed pauses and jumps every second, which is why the driver would hear revs pulsing.
+
 ## Results
+
 The 3 values were tested 1.2, 0.8, 0.6 to see how far the overshoot would cut.
 
-0.8s Cuts the overshoot by 12-16%, and causes no wobble. 
+0.8 s cuts the overshoot by 12-16%, and causes no wobble. That is the value the app uses.
 
 ## Running it locally
 
@@ -63,7 +70,8 @@ and checks that full throttle only upshifts, cruising never hunts between gears,
 gear, the rev limiter holds the redline, and EVs show P/D and never pop.
 
 The garage itself lives in `js/cars.js`. `tests/cars.test.js` checks that every car has a unique id, a
-colour, specs for the car panel, and a gearbox and sound model that agree on the engine type and redline.
+colour, specs for the car panel, a gearbox and sound model that agree on the engine type and redline, and
+a silhouette that draws without any broken numbers.
 
 The engine sound itself comes from `js/engine-dsp.js`. `tests/engine-dsp.test.js` renders every car and
 measures the result: every sample is a real number within ±1, engines play at their firing frequency
