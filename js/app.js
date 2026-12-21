@@ -80,23 +80,15 @@
   var gps = window.ElectricSoundGPS.create(now);
 
   // ------------------------------------------------------------------ drivetrain
-  // The gearbox and the Test drive physics live in js/drivetrain.js so they can be
-  // tested without a browser. These wrappers hand them the app's state.
+  // The gearbox, the Test drive physics and the GPS throttle estimate live in
+  // js/drivetrain.js so they can be tested without a browser. These wrappers hand
+  // them the app's state.
   var Drive = window.ElectricSoundDrive;
   function resetDrive() { Drive.reset(state); }
   function stepTestPhysics(dt) { Drive.testPhysics(state, dt); }
   function stepDrive(dt, t) { audio.post(Drive.step(state, dt, t, audio.post)); }
 
-  function stepGps(dt, t) {
-    var est = gps.estimate(t);
-    state.v += (est.v - state.v) * (1 - Math.exp(-dt / 0.12));
-    if (est.v === 0 && state.v < 0.15) state.v = 0;
-    state.acc = est.a;
-    var load = est.a / 2.8 + 0.08 + 0.3 * Math.pow(state.v / 40, 2);
-    var target = state.v < 0.4 || est.a < -0.35 ? 0 : clamp(load, 0, 1);
-    state.thrIn += (target - state.thrIn) * (1 - Math.exp(-dt / 0.15));
-    state.brake = 0;
-  }
+  function stepGps(dt, t) { Drive.gpsStep(state, gps.estimate(t), dt); }
 
   // ------------------------------------------------------------------ main loop
   var lastStep = 0;

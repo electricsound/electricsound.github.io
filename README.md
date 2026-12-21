@@ -69,6 +69,11 @@ The virtual gearbox lives in `js/drivetrain.js`. `tests/drivetrain.test.js` driv
 and checks that full throttle only upshifts, cruising never hunts between gears, lifting off holds the
 gear, the rev limiter holds the redline, and EVs show P/D and never pop.
 
+In GPS drive there are no pedals, so `Drive.gpsStep` (also in `js/drivetrain.js`) works out how hard a real
+engine would be working from the filter's speed and acceleration. `tests/gps-throttle.test.js` checks that
+parking or braking closes the throttle, a hard pull opens it fully, cruising at 70 mph takes more than at
+30 mph, and the throttle never jumps or leaves 0–1.
+
 The garage itself lives in `js/cars.js`. `tests/cars.test.js` checks that every car has a unique id, a
 colour, specs for the car panel, a gearbox and sound model that agree on the engine type and redline, and
 a silhouette that draws without any broken numbers.
