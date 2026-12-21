@@ -1,6 +1,7 @@
 /*
  * ElectricSound drivetrain: the virtual gearbox that turns road speed and
- * throttle into engine revs, and the simple car physics behind Test drive.
+ * throttle into engine revs, the simple car physics behind Test drive, and the
+ * throttle estimate behind GPS drive.
  *
  * Every function works on the app's `state` object (car, v, thrIn, gear, rpm…)
  * and changes it in place, so it can be tested with a plain object and no
@@ -47,6 +48,24 @@
     v += a * dt;
     if (v < 0) { v = 0; a = 0; }
     state.v = v; state.acc = a;
+  }
+
+  // GPS drive: there are no pedals, so work out how hard a real engine would be
+  // working from the GPS filter's estimate `est` ({ v, a } in m/s and m/s², from
+  // js/gps-filter.js). Smooths the speed, then sets the throttle from three parts:
+  //   est.a / 2.8                 accelerating at 2.8 m/s² (0-60 mph in ~10 s) needs full throttle
+  //   0.08                        what it takes to keep the engine turning over
+  //   0.3 * (v / 40)²             air drag: holding 90 mph (40 m/s) costs another 0.3
+  // Standing still, or slowing faster than 0.35 m/s² (braking, or lifting off), is a
+  // closed throttle. The throttle follows that target over ~0.15 s so it never jumps.
+  function gpsStep(state, est, dt) {
+    state.v += (est.v - state.v) * (1 - Math.exp(-dt / 0.12));
+    if (est.v === 0 && state.v < 0.15) state.v = 0;
+    state.acc = est.a;
+    var load = est.a / 2.8 + 0.08 + 0.3 * Math.pow(state.v / 40, 2);
+    var target = state.v < 0.4 || est.a < -0.35 ? 0 : clamp(load, 0, 1);
+    state.thrIn += (target - state.thrIn) * (1 - Math.exp(-dt / 0.15));
+    state.brake = 0;
   }
 
   // Speed and throttle -> gear, revs and throttle for the synthesizer.
@@ -125,7 +144,7 @@
     return { rpm: rpmOut, thr: thrOut, cut: cut };
   }
 
-  var api = { reset: reset, shift: shift, testPhysics: testPhysics, step: step };
+  var api = { reset: reset, shift: shift, testPhysics: testPhysics, gpsStep: gpsStep, step: step };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ElectricSoundDrive = api;
 })(typeof window !== 'undefined' ? window : this);
