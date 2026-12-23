@@ -339,29 +339,16 @@
       } catch (e) { /* ignore */ }
     });
 
-    var keys = { ArrowUp: 'gasHeld', w: 'gasHeld', W: 'gasHeld', ArrowDown: 'brakeHeld', s: 'brakeHeld', S: 'brakeHeld', r: 'revHeld', R: 'revHeld' };
-    var carKeys = { '[': -1, ']': 1 };
+    // Which key does what is decided in js/keys.js, so it can be tested without a browser.
+    var Keys = window.ElectricSoundKeys;
     window.addEventListener('keydown', function (e) {
-      var k = keys[e.key], dir = carKeys[e.key];
-      if ((!k && !dir) || e.metaKey || e.ctrlKey || e.altKey) return;
-      // A focused form control keeps the keys it uses itself: every key in a text box, but
-      // only the arrows on the volume slider, so W, S and R still work after touching it.
-      var tg = e.target;
-      if (tg && /^(TEXTAREA|SELECT)$/.test(tg.tagName)) return;
-      if (tg && tg.tagName === 'INPUT' && (tg.type !== 'range' || e.key.indexOf('Arrow') === 0)) return;
-      if (dir) {
-        // [ and ] step through the garage, engine running or not. Holding the key
-        // down loads one car, instead of spinning through all of them.
-        e.preventDefault();
-        if (!e.repeat) selectCar(CARS[(CARS.indexOf(state.car) + dir + CARS.length) % CARS.length], false);
-        return;
-      }
-      if (!state.running) return;
-      if (k !== 'revHeld' && state.mode !== 'test') return;
+      var act = Keys.onKeyDown(e, state);
+      if (!act) return;
       e.preventDefault();
-      state[k] = true;
+      if (act.car) selectCar(CARS[(CARS.indexOf(state.car) + act.car + CARS.length) % CARS.length], false);
+      else if (act.hold) state[act.hold] = true;
     });
-    window.addEventListener('keyup', function (e) { var k = keys[e.key]; if (k) state[k] = false; });
+    window.addEventListener('keyup', function (e) { var k = Keys.onKeyUp(e); if (k) state[k] = false; });
     window.addEventListener('blur', function () { state.gasHeld = state.brakeHeld = state.revHeld = false; });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && state.running) keepAwake(true); });
     window.addEventListener('resize', function () { gaugeSize = null; });
