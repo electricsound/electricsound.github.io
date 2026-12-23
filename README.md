@@ -21,6 +21,8 @@ On a computer, once the engine is running:
 | R | Hold to rev |
 | [ or ] | Previous or next car (works with the engine off too) |
 
+On keyboards where `[` and `]` need AltGr or Option (German, French, Spanish, Italian and others), those combinations work, and so do the two keys to the right of P, whatever is printed on them (ü and + on a German keyboard).
+
 ## Purpose
 
 ElectricSound is meant as a fun way to enjoy EVs. Electric cars are quick, smooth and quiet; this adds the soundtrack. Pick a flat-six, a V10 or a V12 and hear it sing every time you pull away from a light.
@@ -82,6 +84,10 @@ The engine sound itself comes from `js/engine-dsp.js`. `tests/engine-dsp.test.js
 measures the result: every sample is a real number within ±1, engines play at their firing frequency
 (rpm ÷ 120 × cylinders) and EVs at their whine formula, no car is much louder than another, Stop engine
 fades out instead of clicking, and gearshift pops can be heard.
+
+The keyboard shortcuts are decided in `js/keys.js`. `tests/keys.test.js` checks every key, that Ctrl and ⌘
+shortcuts stay with the browser, that the volume slider keeps only its arrows, that holding `]` loads one car,
+and that `[` and `]` work on German, French and Spanish keyboards.
 
 If a phone call or another app pauses the sound mid-drive, `js/audio-keeper.js` brings it back.
 `tests/audio-keeper.test.js` checks that it retries when you return to the page or tap, and never wakes a
