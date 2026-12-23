@@ -2,7 +2,8 @@
  * ElectricSound keyboard shortcuts: decides what a key press should do.
  *
  *   ↑ or W  gas (Test drive)      ↓ or S  brake (Test drive)
- *   R       hold to rev           [ or ]  previous or next car
+ *   R       hold to rev           [ or ]  previous or next car (also the two keys
+ *                                         right of P, on any keyboard layout)
  *
  * It only decides; js/app.js does the work. Keeping the decision here means it can
  * be tested without a browser: in the page it is window.ElectricSoundKeys, in Node
@@ -15,9 +16,26 @@
   var HOLD = { ArrowUp: 'gasHeld', w: 'gasHeld', W: 'gasHeld', ArrowDown: 'brakeHeld', s: 'brakeHeld', S: 'brakeHeld', r: 'revHeld', R: 'revHeld' };
   // Keys that step through the garage: the value is the direction.
   var CAR = { '[': -1, ']': 1 };
+  // The same two keys by where they sit (to the right of P), whatever the layout
+  // prints on them: ü and + on a German keyboard, ^ and $ on a French one. On those
+  // keyboards typing [ itself takes AltGr or Option, so this is the easy way.
+  var CAR_POSITION = { BracketLeft: -1, BracketRight: 1 };
+
+  // Which way [ or ] should step, or 0 if this key press isn't one of them.
+  function carStep(e) {
+    if (CAR[e.key]) {
+      // German, Spanish, Italian... keyboards type [ with AltGr (Windows, which reports it
+      // as Ctrl+Alt) or Option (Mac, reported as Alt). That's still a [, so it counts.
+      // Ctrl or Cmd on its own is a browser shortcut and stays with the browser.
+      var altGr = !!(e.getModifierState && e.getModifierState('AltGraph'));
+      return e.metaKey || (e.ctrlKey && !altGr) ? 0 : CAR[e.key];
+    }
+    if (HOLD[e.key] || e.metaKey || e.ctrlKey || e.altKey) return 0;
+    return CAR_POSITION[e.code] || 0;
+  }
 
   // What a keydown should do.
-  //   e:   the KeyboardEvent (only key, repeat, target and the modifier flags are read)
+  //   e:   the KeyboardEvent (only key, code, repeat, target and the modifiers are read)
   //   app: { running, mode } of the app right now
   // Returns null when the page should handle the key as usual. Otherwise the caller
   // calls preventDefault() and then acts on one of:
@@ -25,8 +43,8 @@
   //   { car: 0 }         a held [ or ] repeating: do nothing, but still swallow it
   //   { hold: 'gasHeld' | 'brakeHeld' | 'revHeld' }   set that flag until keyup
   function onKeyDown(e, app) {
-    var hold = HOLD[e.key], dir = CAR[e.key];
-    if ((!hold && !dir) || e.metaKey || e.ctrlKey || e.altKey) return null;
+    var hold = HOLD[e.key], dir = carStep(e);
+    if (!dir && (!hold || e.metaKey || e.ctrlKey || e.altKey)) return null;
     // A focused form control keeps the keys it uses itself: every key in a text box, but
     // only the arrows on the volume slider, so W, S and R still work after touching it.
     var tg = e.target;

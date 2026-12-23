@@ -54,12 +54,62 @@ test('in GPS drive there are no pedals, but R still revs', () => {
   assert.deepEqual(press('r', gps), { hold: 'revHeld' });
 });
 
-test('Ctrl, Cmd and Alt shortcuts are left to the browser (Cmd+R reloads, Ctrl+W closes the tab)', () => {
-  for (const mod of ['ctrlKey', 'metaKey', 'altKey']) {
+test('Ctrl and Cmd shortcuts are left to the browser (Cmd+R reloads, Ctrl+W closes the tab)', () => {
+  for (const mod of ['ctrlKey', 'metaKey']) {
     for (const key of ['r', 'w', 's', 'ArrowUp', '[', ']']) {
       assert.equal(press(key, { [mod]: true }), null, `${mod} + ${key}`);
     }
   }
+});
+
+test('Alt with a pedal key is left to the browser', () => {
+  for (const key of ['r', 'w', 's', 'ArrowUp', 'ArrowDown']) {
+    assert.equal(press(key, { altKey: true }), null, key);
+  }
+});
+
+// ---- non-US keyboards (issue #14) -------------------------------------------------
+// On many layouts [ and ] are typed with AltGr or Option, and the keys to the right
+// of P print something else. altGr() fakes what Windows reports for AltGr: Ctrl and
+// Alt both down, and getModifierState('AltGraph') true.
+const altGr = { ctrlKey: true, altKey: true, getModifierState: (m) => m === 'AltGraph' };
+
+test('German keyboard on Windows: AltGr+8 and AltGr+9 type [ and ], and change cars', () => {
+  assert.deepEqual(press('[', { code: 'Digit8', ...altGr }), { car: -1 });
+  assert.deepEqual(press(']', { code: 'Digit9', ...altGr }), { car: 1 });
+});
+
+test('German keyboard on a Mac: Option+5 and Option+6 type [ and ], and change cars', () => {
+  assert.deepEqual(press('[', { code: 'Digit5', altKey: true }), { car: -1 });
+  assert.deepEqual(press(']', { code: 'Digit6', altKey: true }), { car: 1 });
+});
+
+test('Ctrl+Alt without AltGr is still a shortcut, not a [', () => {
+  assert.equal(press('[', { ctrlKey: true, altKey: true, getModifierState: () => false }), null);
+});
+
+test('the two keys right of P change cars whatever the layout prints on them', () => {
+  // German (ü +), French (^ $, where ^ is a dead key), Spanish (` +)
+  for (const [left, right] of [['ü', '+'], ['Dead', '$'], ['Dead', '+']]) {
+    assert.deepEqual(press(left, { code: 'BracketLeft' }), { car: -1 }, left);
+    assert.deepEqual(press(right, { code: 'BracketRight' }), { car: 1 }, right);
+  }
+});
+
+test('by position, a held key still loads one car, and works with the engine off', () => {
+  assert.deepEqual(press('+', { code: 'BracketRight', repeat: true }), { car: 0 });
+  assert.deepEqual(press('+', { code: 'BracketRight', app: { running: false } }), { car: 1 });
+});
+
+test('by position, modifiers and text boxes still win', () => {
+  for (const mod of ['ctrlKey', 'metaKey', 'altKey']) {
+    assert.equal(press('ü', { code: 'BracketLeft', [mod]: true }), null, mod);
+  }
+  assert.equal(press('ü', { code: 'BracketLeft', target: TEXT_BOX }), null);
+});
+
+test('a layout that puts a pedal letter on a bracket key keeps the pedal', () => {
+  assert.deepEqual(press('w', { code: 'BracketLeft' }), { hold: 'gasHeld' });
 });
 
 test('other keys are left alone', () => {
