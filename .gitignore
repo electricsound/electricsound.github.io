@@ -6,3 +6,6 @@ node_modules/
 .vscode/
 .idea/
 *.swp
+
+# Claude Code local settings (contain paths on this Mac)
+.claude/
